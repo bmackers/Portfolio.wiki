@@ -19,3 +19,4 @@
 
 
 ## Boids system used to simulate rats. Run on GPU via compute shaders for optimization.
+![image](https://github.com/bmackers/Portfolio/assets/94027018/b88f4249-fea0-4f75-8353-4e21f658ca8f)
