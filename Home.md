@@ -1,19 +1,19 @@
-Below is a summary of the content of my portfolio. More information can be found on their respective pages.
+# Below is a summary of the content of my portfolio. More information can be found on their respective pages.
 
 
 
-Game Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
+## Game Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/437a9a0b-74ab-43b7-9678-978e0bc5b4f8)
 
 
 
-Shaders technical demonstration that include tessellation shaders to generate procedural terrain as well as dynamic LODs.
+## Shaders technical demonstration that include tessellation shaders to generate procedural terrain as well as dynamic LODs.
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/ae495a3b-8dcd-4788-a3e1-2b1afdf023d7)
 
 
 
-Mobile game created entirely from scratch using Unity and Blender.
+## Mobile game created entirely from scratch using Unity and Blender.
 
 
 
-Boids system used to simulate rats. Run on GPU via compute shaders for optmisation.
+## Boids system used to simulate rats. Run on GPU via compute shaders for optimization.
