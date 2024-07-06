@@ -1,4 +1,4 @@
-Welcome to the Portfolio wiki!
+Below is a summary of the content of my portfolio. More information can be found on their respective pages.
 
 Game Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/437a9a0b-74ab-43b7-9678-978e0bc5b4f8)
