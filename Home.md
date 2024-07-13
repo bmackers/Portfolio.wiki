@@ -1,4 +1,4 @@
-# Below is a summary of the content of my portfolio. More information can be found on their respective pages.
+# Below is a summary of the content in my portfolio. More information can be found on their respective pages.
 
 
 
