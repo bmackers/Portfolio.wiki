@@ -3,3 +3,7 @@
 https://github.com/bmackers/Portfolio/assets/94027018/5a6fa8ad-fc38-4423-8d25-4856c28f99e1
 
 By making use of the SIMD structure of a GPU, we are able to successfully submit many data points that all need to have a specific instruction carried out. This is especially useful when it comes to the rasterization of many pixels on screen or ,in the case of this demonstration, the simulation of many entities. By making use of compute shaders, which live outside of the render pipeline, we can submit our own data that is irrelevant to the visual data being processed. 
+
+In the above scene, we are submitting a matrix of data to the GPU when we dispatch the compute shader from the CPU. This matrix of data contains the various state information pertinent to each entity(Rat). The GPU then iterates through the various entities to calculate their new velocity based on the founding principle variables of the Boids algorithm: Cohesion, Separation and Alignment. This base Boids algorithm has however been modified in this instance to include an area of avoidance based on where the light is by using a signed distance function along with general lighting calculations to determine the surface reflectance level. In layman's terms, where the ground is very bright, the rats get a fright.
+
+All of these calculations would be exceptionally strenuous on performance to the CPU and cause massive bottlenecks. However, through the use of the GPU we are able to simulate many entities without it affecting the framerate too negatively.
