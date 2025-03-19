@@ -2,12 +2,12 @@
 
 
 
-## Game Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
+## Graphical Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/437a9a0b-74ab-43b7-9678-978e0bc5b4f8)
 
 
 
-## Shaders technical demonstration that includes tessellation shaders to generate procedural terrain as well as dynamic LODs.
+## Shaders technical demonstration that includes the coalition of compute shaders and tessellation shaders to generate procedural terrain as well as dynamic LODs.
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/ae495a3b-8dcd-4788-a3e1-2b1afdf023d7)
 
 
