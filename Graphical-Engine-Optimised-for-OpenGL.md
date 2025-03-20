@@ -115,3 +115,63 @@ Performance on both fronts has had the desired effect. However, the performance 
 Frustrum culling provides a much-needed performance boost through the negation of unneeded draw calls that are outside the bounds of the camera’s frustrum. Performance is even more exemplified when these calculations are moved to the GPU instead.
 
 Extra lessons learnt during this section involves the process of caching results for calculations that are used often instead of redoing them every time they are needed.
+
+
+## Instanced Rendering
+
+**The Problem**
+
+Many games want to be able to render as many things as they can in order to make their world feel livelier or look more impressive. However, when rendering this many objects it can take a toll on performance due to the various API calls. It would therefore be better to be able to batch together a group of things that are identical and have the API determine where to and how many to draw by just giving it a set of data.
+
+**Brief**
+
+Instanced rendering is when a singular set of geometry is drawn multiple times in a single draw call. Every instance can still have different variables that affect things such as their model matrix, in order for them to be at different locations/rotations/scale. Having multiple things be drawn with a singular draw call is monumentally essential to performance gain as API calls can be expensive.
+
+![image](https://github.com/user-attachments/assets/f20ad50b-0666-4b89-b294-d01d4e992cb3)
+
+
+**Current Implementation**
+
+The current implementation has geometry (VAO) be submitted, per object, to a renderer that then runs through OpenGL shader code and eventually uses glDrawElements draw call. The goal would be to change this draw call to glDrawElementsInstanced which will also take a number of instances that should be drawn. 
+
+**New Implementation**
+
+![image](https://github.com/user-attachments/assets/5be96aa8-ca75-4cc8-82cd-79292d8f6459)
+
+When passing in the matrix offsets as a vertex attribute a new function specific to instancing is used.  
+
+![image](https://github.com/user-attachments/assets/71a290ab-67a9-4395-8094-bf7118e3f3e0)
+
+This specifies that the vertex attribute at position 3 should only be updated once per instance of vertex shader. This allows for greater flexibility in the control of data being sent into the vertex shader which is pivotal for the ability to use instanced rendering. The data being sent in this new VBO is essentially an array of model matrix data whereas each item in the array is specific to a different instance of the object being drawn. More vertex attributes can be added such as the current model matrix array if one were to desire more flexibility in the instancing of each object.
+
+After implementing this method, although the performance increased, there was quite a noticeable issue. A memory leak was evident. This was due to the fact that that the renderer was creating a new VBO in every instance instead of just updating the current one. The next implementation will solve this by having the spawner class create the VBO and pass it along the draw calls in game object, model and mesh.	
+
+**Revised Implementation**
+
+![image](https://github.com/user-attachments/assets/91d4f3ca-64b9-4f48-9a0d-4b3ef38a0a46)
+
+With this new implementation, it can be seen that the external API call is staggeringly low in performance compared to before. 
+
+![image](https://github.com/user-attachments/assets/6fad39db-9779-4301-b60e-0d0c41998199)
+
+**With Instanced Rendering**
+
+FPS: 1612
+
+Frame Time: 0.62ms
+
+**Without Instanced Rendering**
+
+FPS: 182
+
+Frame Time: 5ms
+
+With instanced rendering the application can now comfortably have 1000 entities in the scene while maintaining over 1600fps. Various modifications have also now been made to make the other optimisation techniques compatible with instanced rendering.
+
+Instanced rendering is by far the most effective technique that been implemented in this engine. It is essential that this kind of technology is implemented as a baseline feature in modern graphics engines. Having something like a resource manager that can be used to collect the data needed for a program and reuse where fit, then later in the rendering stage, use instanced rendering to render multiple of the same object if they have been declared as such, would greatly benefit performance. This would be something to consider for implementation in the current engine.
+
+![image](https://github.com/user-attachments/assets/5992cc04-495f-40c1-a8cc-59c2a05649ac)
+
+This graph depicts the difference in FPS between instanced rendering and normal draw calls at the respective entity amounts
+
+
