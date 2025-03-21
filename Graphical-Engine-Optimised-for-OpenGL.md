@@ -174,4 +174,158 @@ Instanced rendering is by far the most effective technique that been implemented
 
 This graph depicts the difference in FPS between instanced rendering and normal draw calls at the respective entity amounts
 
+## GPU and CPU Workload Balance
+
+**Brief**
+
+Compute shaders are a stage in the graphical pipeline that can be used to offload 
+calculations onto the GPU. This is particularly useful for simulation of a multitude of entities, due to 
+the parallel nature of how a GPU operates. 
+
+**Serial vs Stream Processing**
+
+In short, serial processing, which is done on the CPU, is when operations are performed one 
+after each other, while parallel processing (performed on the GPU) is when operations are done in 
+parallelism. 
+CPUs were originally construed from the idea of First-In-First-Out, where processes were to 
+be completed one after each other. This was evident in the first microprocessor, 
+Intel 4004, that was released in 1971. However, CPUs did not stay this way. 
+Simultaneous multithreading became a staple in the industry since it first apparated in 1968. The concept of this, is to divide up the work that the CPU needs to do onto multiple threads 
+and then have those threads operate simultaneously. This speeds up performance, but also results in 
+some precarious precautionary measures. For instance, threads are not always able to communicate 
+with each other. This means that algorithms that have been designed purely in mind for single 
+threaded processing would most likely not be compatible straight away with multithreaded 
+approaches. This results in a programmer’s need to sync up the data at various 
+points. Rudimentarily telling the program to wait until all threads are finished. Before the 
+introduction of Nvidia’s CUDA in 2006, engineers were trying to find methods that would allow for an 
+even greater level of multithreaded processing.  This resulted in Intel introducing Hyperthreading in 
+2002 which is where they split up a singular core of a CPU into 2 virtual cores that operate by 
+themselves. This however did not reach the same heights as a GPU’s processing 
+abilities would soon provide. 
+Furthermore ,while graphics cards, in some form, have been around since 1976 ,when the 
+RCA’s Pixie video chip was released, it was not until the release of Nvida’s CUDA in 
+2006 that the parrel nature of graphical processing units could be used for anything other than 
+displaying imagery to a screen. This was later expanded on to create compute 
+shaders that are used for things such as simulation. 
+
+**Current Approach to Entity Simulation**
+
+Currently, all operations for Entity simulation are done on the CPU. A spawner class is used to 
+instantiate a given number of Entities. The constructor then runs a for loop that adds the number of 
+entities to a vector. Then in the update function of the spawner, every entity is iterated through in a 
+for loop and each entity’s update function gets called. This runs the state machine of the Entity. The 
+state machine is outlined below:  
+
+![image](https://github.com/user-attachments/assets/4d37f698-19d6-4c61-bfad-5069e388887c)
+
+**Current Performance(Entity Amount: 1000):**
+
+![image](https://github.com/user-attachments/assets/0a21fd60-d0ef-4d47-8ba0-36ed7fd02af1)
+
+RenderDoc places the Frame Time at around 33ms on average with an average FPS of 29 when all entities are in view.
+
+**Method:** Compute Shaders for Simulation
+
+**Aim:** Utilize parallelism of GPU to instantiate and update all entities in the scene
+
+**Process:**
+1. Create initialization compute shader that takes in a SSBO containing a struct that represents a singular entity.
+2. Have the initialization compute shader randomize the position and rotation of the Entity and store it in the SSBO.
+3. Create update compute shader that takes in the entity struct SSBO.
+4. Move current state machine into update compute shader.
+5. Draw the entities to screen.
+
+![image](https://github.com/user-attachments/assets/62c88e8a-4aac-45bd-83fd-f884976d61c7)
+
+In this first iteration of the above method, there is already noticeable improvement when rendering the 1000 entities. 
+
+![image](https://github.com/user-attachments/assets/cdad68c2-e770-45b2-a39c-812be31727c3)
+![image](https://github.com/user-attachments/assets/0d264671-2727-470a-b5f2-fa26fc0fbf19)
+
+As seen from the above data captured in RenderDoc, the updating of the entities now only takes 18 microseconds instead of the 985 000 microseconds it was taking on the CPU. Frame time is also down by 9ms on average with a improvement of around 12 frames per second.
+
+**Entities on CPU**
+
+![image](https://github.com/user-attachments/assets/6a0aa45d-31bf-4f71-ad5a-f68e9155be28)
+
+**Entities on GPU**
+
+![image](https://github.com/user-attachments/assets/f7005948-ec85-4856-b2d5-114b59d634e3)
+
+Although the improvement in performance is welcome, it is not nearly great enough. Noticeably a large portion of the processing is going into retrieving the model matrix using the functions that was aquired for the frustrum culling section. This is due to the unneccery calculations going into the local position of the model matrix. The next iteration shall make the model matrix public.
+This also brings attention to the methodology used for getting the position in the game object class. The current implementation uses a glm function to decompose the model matrix every time the position is required. This is completely unneccerary. To rectify this, the positional value shall now be retrieved from the last column of the model matrix.
+
+![image](https://github.com/user-attachments/assets/53d8b3db-cef6-4c13-8c8f-7e74ed8398c7)
+
+This has successfully brought the proccessing time down to just 338ms. There is still quite a high processing time on the draw function. This however ,when followed, leads to an external call which is addressed in instanced rendering. FPS and frame time has also improved substantionally as demonstrated in the screen shot taken of the program running in RenderDoc.
+
+![image](https://github.com/user-attachments/assets/f2f18092-d431-4445-ae6f-7fa6a68b7d07)
+
+This can be furthermore optimised by looking at how position is being set. Currently the implementation has the program running the glm translation value. If one were to rather set the new position as a absolute value, even more processing power can be saved.
+
+![image](https://github.com/user-attachments/assets/bfd1fd7a-4638-46fe-84e3-546fe78d2614)
+
+This has brought the setPosition function down to just 29ms from 338ms. With a fps boost of roughly 12 fps as seen below. Removing these unncessery calculations are essential due to the fact that most of them are being done in the compute shader already.
+
+![image](https://github.com/user-attachments/assets/0da9ed06-d3d4-4580-9208-b3e07ce10cc9)
+
+**GPU:**
+
+![image](https://github.com/user-attachments/assets/a7535504-fc93-4cc2-abc4-2f02467325d2)
+
+
+**CPU**
+
+![image](https://github.com/user-attachments/assets/08fa2474-8ab1-4392-a6e3-e2d3357662bd)
+
+The above two tables demonstrate the effectiveness of having a compute shader run the AI for a multitude of entities versus having them run on the CPU.
+
+Now for a closer look at the performance of the compute shader. Renderdoc still shows that the compute shader is taking 18.432 microseconds to complete. A major draw in performance could potentially come from the reading and writing to the SSBO. 
+
+The current data being sent in is as below.
+
+![image](https://github.com/user-attachments/assets/8a364257-80ba-4c0f-8bca-9b709a2a1962)
+
+Currently, with there being only 2 states, having an entire vec4 to track two singular values is redundant. There are two current solutions to solve this. 
+1. Change them into 2 bools.
+2. Use the padding numbers in Position and GoalDestination to instead track the states.
+
+**Method 1:**
+
+Method 1 would have a struct that looks like the following:
+
+![image](https://github.com/user-attachments/assets/3e964218-c240-4d19-9dca-ad3cf297f7ec)
+
+This however would not work due to the layout specifier for how the computer must read the SSBO. The current one being std430 instead of std140. 
+
+![image](https://github.com/user-attachments/assets/074f5222-321b-4cb0-bbfb-298130ba3144)
+
+Using layout 140 is counter intuitive to the point of this project and just adding 2 bools creates misallignement in the struct. Therefore padding surely must be added manually to the struct. This however is not the case. By changing the position and goal destination variable to a vec3, one can then add a bool after each of them to keep the format intact. Through the use of this method, the duration has been taken down by 1.024 microseconds, as depicted below.
+
+![image](https://github.com/user-attachments/assets/c3a2e1c2-5865-41df-86b3-f164140d5e70)
+
+**vs**
+
+![image](https://github.com/user-attachments/assets/4e1eb30c-dc02-441e-8af6-5457c9fbeb09)
+
+**Method 2:**
+
+Method 2 involves taking the w component of Position ,and using it for the Move state, and taking the w component of GoalDestination for the new direction state. Then placing them in the nesscery locations. In doing this method, the GPU duration for the compute shader has been taken down by 1.024 microseconds, as seen below.
+
+![image](https://github.com/user-attachments/assets/566785f7-0d82-487c-8cec-1810c9f3d5ce)
+
+**vs**
+
+![image](https://github.com/user-attachments/assets/920decbb-ca4a-42f1-84de-5cd6ec378310)
+
+**Results**
+
+With the results in performance gains being identical between the two methods, it is evident that the definition of multiple variables within a struct has no impact on read/write performance ,but rather the size of the variables being put in does. This speaks to the manner of how the data is being read. Regardless Method 1 is still superior as the code is much more legibile than method 2, even though the performance results are the same.
+Furthermore this led to how frustrum culling on the GPU was implemented. By having frustrum culling reside in this compute shader, significant performance was gained as there was no need to create and run another compute shader every frame as well as read and write to an extra SSBO. 
+
+**Conclusion:**
+
+Utilizing the parallelism of the GPU undoubtably contributes to vast performance boost for this many entities, however it is important to take note of the calculations that are being done with the data as it is entering and exiting the SSBO. Removal of these redundant calculations sped up performance significantly. 
+
+Furthermore, the read and write to the SSBO is shown to impact performance as well. Therefore, packing the SSBO as tightly as possible is essential. It has been demonstrated that this can be done without reducing the legibility of the code.
 
