@@ -7,7 +7,7 @@
 
 
 
-## Shaders technical demonstration that includes the coalition of compute shaders and tessellation shaders to generate procedural terrain as well as dynamic LODs.
+## [Shaders technical demonstration that includes the coalition of compute shaders and tessellation shaders to generate procedural terrain](https://github.com/bmackers/Portfolio/wiki/Shaders-Technical-Demonstration)
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/ae495a3b-8dcd-4788-a3e1-2b1afdf023d7)
 
 
