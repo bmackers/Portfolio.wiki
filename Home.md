@@ -2,7 +2,7 @@
 
 
 
-## Graphical Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.
+## [Graphical Engine created with C++ and OpenGL with a focus on optimization in order to render and simulate many entities.](https://github.com/bmackers/Portfolio/wiki/Graphical-Engine-Optimised-for-OpenGL)
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/437a9a0b-74ab-43b7-9678-978e0bc5b4f8)
 
 
