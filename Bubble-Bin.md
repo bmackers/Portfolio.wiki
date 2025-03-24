@@ -1,4 +1,7 @@
 # Mobile game created using Unity. All assets and programming was done from scratch.
+
+Designed and programmed a 3D mobile game using C# in Unity. 
+
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/c26645cc-08bc-4e9e-954e-e53a60c4e972)
 
 
