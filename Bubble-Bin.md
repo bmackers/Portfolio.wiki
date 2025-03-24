@@ -3,9 +3,10 @@
 Designed and programmed a 3D mobile game using C# in Unity. 
 
 Additionally used:
-Blender to create 3D models
-Gimp to create 2D textures
-Audacity to create audio assets
+
+* Blender to create 3D models
+* Gimp to create 2D textures
+* Audacity to create audio assets
 
 ![image](https://github.com/bmackers/Portfolio/assets/94027018/c26645cc-08bc-4e9e-954e-e53a60c4e972)
 
